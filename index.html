@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Software Architecture Quiz Simulator</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- FontAwesome for Premium Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <!-- Backdrop for mobile drawer -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <!-- Mobile Toggle FAB -->
+  <button class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Toggle Navigation">
+    <i class="fa-solid fa-list-ol"></i>
+  </button>
+
+  <div class="app-container">
+    <!-- Sidebar / Question Grid -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <h2 class="sidebar-title">
+          <i class="fa-solid fa-circle-question"></i>
+          <span>Questions Map</span>
+        </h2>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="stats-compact">
+        <div class="stat-item">
+          <span class="stat-val correct" id="sidebarCorrect">0</span>
+          <span class="stat-lbl">Correct</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-val incorrect" id="sidebarIncorrect">0</span>
+          <span class="stat-lbl">Wrong</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-val remaining" id="sidebarRemaining">52</span>
+          <span class="stat-lbl">Left</span>
+        </div>
+      </div>
+
+      <!-- Scrollable Grid -->
+      <div class="grid-container">
+        <div class="question-grid" id="questionGrid">
+          <!-- Grid items dynamically generated in app.js -->
+        </div>
+      </div>
+
+      <!-- Study Guide Button -->
+      <button class="control-btn btn-secondary" id="studyGuideBtn" style="margin-top: 1rem; width: 100%;">
+        <i class="fa-solid fa-graduation-cap"></i> Quick Study Guide
+      </button>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      
+      <!-- Top header with brand and progress -->
+      <header class="main-header" id="mainHeader">
+        <div class="quiz-brand">
+          <h1>Software Architecture</h1>
+          <p>Practice Quiz Simulator</p>
+        </div>
+
+        <div class="progress-widget">
+          <div class="progress-text">
+            <span>Progress</span>
+            <span id="progressLabel">0/52 (0%)</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Quiz Card (holds current question and options) -->
+      <div class="quiz-card no-code" id="quizCard">
+        <!-- Left Code Panel (Hidden by default, shown for WSDL code questions) -->
+        <div class="code-panel" id="codePanel" style="display: none;">
+          <div class="code-panel-header">Reference XML Code</div>
+          <pre><code id="codeDisplay"></code></pre>
+        </div>
+        
+        <!-- Right Question Panel -->
+        <div class="question-panel" id="questionPanel">
+          <div class="question-meta" id="questionMeta">Question 1 of 52</div>
+          <div class="question-text" id="questionText">Loading question...</div>
+          
+          <div class="options-container" id="optionsContainer">
+            <!-- Options dynamically loaded in app.js -->
+          </div>
+
+          <!-- Dynamic Explanation Box (Optional, shows up after answering) -->
+          <div class="explanation-panel" id="explanationPanel" style="display: none;">
+            <div class="explanation-title" id="explanationTitle">Explanation</div>
+            <div id="explanationText">This is a description of the correct answer.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scoreboard & Controls -->
+      <div class="quiz-controls" id="quizControls">
+        <button class="control-btn btn-secondary" id="prevBtn" disabled>
+          <i class="fa-solid fa-chevron-left"></i> Previous
+        </button>
+        
+        <button class="control-btn btn-primary" id="nextBtn">
+          Next <i class="fa-solid fa-chevron-right"></i>
+        </button>
+
+        <button class="control-btn btn-success" id="finishBtn" style="display: none;">
+          <i class="fa-solid fa-circle-check"></i> Finish Quiz
+        </button>
+      </div>
+
+      <!-- Summary Dashboard (Hidden by default, shown at the end) -->
+      <div class="summary-container" id="summaryContainer">
+        <div class="summary-score-circle">
+          <span class="summary-percentage" id="summaryPercent">0%</span>
+          <span class="summary-fraction" id="summaryFraction">0 / 52</span>
+        </div>
+
+        <h2 class="summary-title" id="summaryTitle">Quiz Completed!</h2>
+        <p class="summary-subtitle" id="summarySubtitle">Great job! Here is a summary of your performance. You can review your mistakes by navigating through the questions map on the left.</p>
+
+        <div class="summary-grid">
+          <div class="summary-card">
+            <span class="summary-card-val correct" id="summaryCorrect">0</span>
+            <span class="summary-card-lbl">Correct Answers</span>
+          </div>
+          <div class="summary-card">
+            <span class="summary-card-val incorrect" id="summaryIncorrect">0</span>
+            <span class="summary-card-lbl">Incorrect Answers</span>
+          </div>
+          <div class="summary-card">
+            <span class="summary-card-val skipped" id="summarySkipped">52</span>
+            <span class="summary-card-lbl">Unanswered / Skipped</span>
+          </div>
+        </div>
+
+        <div class="summary-actions">
+          <button class="control-btn btn-secondary" id="reviewBtn">
+            <i class="fa-solid fa-magnifying-glass"></i> Review Answers
+          </button>
+          <button class="control-btn btn-primary" id="restartBtn">
+            <i class="fa-solid fa-rotate-left"></i> Retake Quiz
+          </button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Study Guide Modal (Cheat Sheet) -->
+  <div class="modal-backdrop" id="studyGuideModal" style="display: none;">
+    <div class="study-guide-modal">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-graduation-cap"></i> Quick Study Notes</h3>
+        <button class="close-modal-btn" id="closeStudyGuideBtn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <h4>UDDI Pages Summary</h4>
+        <table>
+          <thead>
+            <tr>
+              <th>UDDI Pages</th>
+              <th>Function / الوظيفة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>White Pages</strong></td>
+              <td>Business name, address, contact info</td>
+            </tr>
+            <tr>
+              <td><strong>Yellow Pages</strong></td>
+              <td>Business & Service Classification</td>
+            </tr>
+            <tr>
+              <td><strong>Green Pages</strong></td>
+              <td>Technical details + How to access service</td>
+            </tr>
+          </tbody>
+        </table>
+        
+        <h4>Core Relationships & Roles</h4>
+        <ul>
+          <li><strong>UDDI</strong> = Discovery</li>
+          <li><strong>WSDL</strong> = Description</li>
+          <li><strong>SOAP</strong> = Communication</li>
+          <li><strong>Service Provider</strong> &rarr; Publish</li>
+          <li><strong>Service Consumer</strong> &rarr; Find</li>
+          <li><strong>UDDI Registry</strong> &rarr; Store service information</li>
+        </ul>
+
+        <h4>SOAP Structure Summary</h4>
+        <pre class="soap-structure-pre">
+Envelope
+│
+├── Header (Optional)
+│     └─ Authentication, Security, Transactions
+│
+└── Body (Required)
+      ├─ Request
+      ├─ Response
+      └─ Fault (Errors)</pre>
+
+        <h4>Quick Memorization Points</h4>
+        <ul>
+          <li><strong>SOAP</strong> = Simple Object Access Protocol</li>
+          <li><strong>SOAP Messages</strong> &rarr; XML</li>
+          <li><strong>Root Element</strong> &rarr; Envelope (Required)</li>
+          <li><strong>Optional Element</strong> &rarr; Header</li>
+          <li><strong>Actual Data</strong> &rarr; Body (Required)</li>
+          <li><strong>Errors</strong> &rarr; Fault</li>
+          <li><strong>HTTP Method</strong> &rarr; POST (usually)</li>
+          <li><strong>SOAP Advantages</strong> &rarr; Security, Reliability, Transactions</li>
+          <li><strong>SOAP Disadvantages</strong> &rarr; Heavier and more complex than REST</li>
+        </ul>
+
+        <h4>SOAP vs JSON Comparison Table</h4>
+        <table>
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>SOAP</th>
+              <th>JSON</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Type</strong></td>
+              <td>Protocol</td>
+              <td>Data Format</td>
+            </tr>
+            <tr>
+              <td><strong>Format</strong></td>
+              <td>XML</td>
+              <td>Key-Value</td>
+            </tr>
+            <tr>
+              <td><strong>Structure</strong></td>
+              <td>Envelope + Header + Body</td>
+              <td>Objects + Arrays</td>
+            </tr>
+            <tr>
+              <td><strong>Description / API</strong></td>
+              <td>WSDL</td>
+              <td>REST APIs</td>
+            </tr>
+            <tr>
+              <td><strong>Suitability</strong></td>
+              <td>Enterprise Systems</td>
+              <td>Web & Mobile Apps</td>
+            </tr>
+            <tr>
+              <td><strong>Weight</strong></td>
+              <td>Heavy</td>
+              <td>Lightweight</td>
+            </tr>
+            <tr>
+              <td><strong>Error Handling</strong></td>
+              <td>SOAP Fault</td>
+              <td>No built-in Fault</td>
+            </tr>
+            <tr>
+              <td><strong>Features</strong></td>
+              <td>Strong Security & Reliability</td>
+              <td>Fast & Simple</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h4>REST Operations Map</h4>
+        <table>
+          <thead>
+            <tr>
+              <th>Operation / العملية</th>
+              <th>HTTP Method</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Read</td>
+              <td><strong>GET</strong></td>
+            </tr>
+            <tr>
+              <td>Create</td>
+              <td><strong>POST</strong></td>
+            </tr>
+            <tr>
+              <td>Update</td>
+              <td><strong>PUT</strong></td>
+            </tr>
+            <tr>
+              <td>Delete</td>
+              <td><strong>DELETE</strong></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h4>Quick REST Study Points</h4>
+        <ul>
+          <li><strong>REST</strong> = Representational State Transfer</li>
+          <li><strong>Type</strong> &rarr; Architectural Style</li>
+          <li><strong>Protocol Basis</strong> &rarr; HTTP/HTTPS</li>
+          <li><strong>Data Representation</strong> &rarr; JSON (mostly), XML, Plain Text, HTML</li>
+          <li><strong>Concept</strong> &rarr; Everything is a **Resource** identified by a **URI/URL**</li>
+          <li><strong>State</strong> &rarr; REST APIs are **Stateless**</li>
+          <li><strong>Advantages</strong> &rarr; Simpler, lighter, and more flexible than SOAP</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Load script files -->
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
